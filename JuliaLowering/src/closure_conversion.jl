@@ -118,7 +118,6 @@ end
 
 # TODO: Avoid producing redundant calls to declare_global
 function make_globaldecl(ctx, src_ex, mod, name, strong=false, type=nothing)
-    ctx.toplevel_pure && return newleaf(ctx, decl, K"TOMBSTONE")
     decl = @ast ctx src_ex [K"block"
         [K"call"
             "declare_global"::K"core"
@@ -128,6 +127,7 @@ function make_globaldecl(ctx, src_ex, mod, name, strong=false, type=nothing)
         (::K"latestworld")
         "nothing"::K"core"
     ]
+    ctx.toplevel_pure && return newleaf(ctx, decl, K"TOMBSTONE")
     if !ctx.is_toplevel_seq_point
         push!(ctx.toplevel_stmts, decl)
         newleaf(ctx, decl, K"TOMBSTONE")
@@ -238,7 +238,7 @@ function closure_type_fields(ctx, srcref, closure_binds, is_opaque)
         field_orig_bindings = capture_ids
         # For opaque closures we don't try to generate sensible names for the
         # fields as there's no closure type to generate.
-        for (i,id) in enumerate(field_orig_bindings)
+        for i in eachindex(field_orig_bindings)
             push!(field_syms, @ast ctx srcref i::K"Integer")
         end
     else

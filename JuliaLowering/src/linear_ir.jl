@@ -558,7 +558,7 @@ function compile_try(ctx::LinearIRContext, ex, needs_value, in_tail_pos)
     # Emit either catch or finally block. A combined try/catch/finally block
     # was split into separate trycatchelse and tryfinally blocks earlier.
     emit(ctx, catch_label) # <- Exceptional control flow enters here
-    if !isnothing(finally_block)
+    if !isnothing(finally_block) && @isdefined(finally_handler) # to help the compiler
         # Attribute the postfix and prefix to the finally block as a whole.
         srcref = finally_block
         enter_finally_block(ctx, srcref, :rethrow, nothing)
